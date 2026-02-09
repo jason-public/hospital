@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026년 국가건강검진 맞춤 조회</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #fdfbf7;
+        }
+        .traditional-pattern {
+            background-color: #fdfbf7;
+            background-image: url("https://www.transparenttextures.com/patterns/natural-paper.png");
+        }
+        .result-card {
+            animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="traditional-pattern text-gray-800">
+
+    <!-- Header Section -->
+    <header class="relative pt-10 pb-6 text-center bg-white shadow-sm border-b border-orange-100">
+        <div class="inline-block px-3 py-1 mb-2 text-xs font-bold text-orange-800 border border-orange-200 rounded-full bg-orange-50">
+            2026년 丙午年 (병오년)
+        </div>
+        <h1 class="text-4xl font-extrabold text-orange-600 mb-1">나의 건강검진 찾기</h1>
+        <p class="text-gray-500 text-sm">정보를 입력하시면 올해 받을 수 있는 검진을 알려드립니다.</p>
+    </header>
+
+    <main class="max-w-2xl mx-auto px-4 py-8">
+        
+        <!-- Input Form Section -->
+        <section class="bg-white p-6 rounded-3xl shadow-lg border border-orange-100 mb-10">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">출생년도 (4자리)</label>
+                    <input type="number" id="birthYear" placeholder="예: 1986" 
+                           class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">성별</label>
+                    <div class="flex gap-2">
+                        <button onclick="setGender('male')" id="btnMale" 
+                                class="flex-1 py-3 rounded-xl border border-gray-200 font-medium transition-all hover:bg-gray-50">남성</button>
+                        <button onclick="setGender('female')" id="btnFemale" 
+                                class="flex-1 py-3 rounded-xl border border-gray-200 font-medium transition-all hover:bg-gray-50">여성</button>
+                    </div>
+                </div>
+            </div>
+            <button onclick="calculateCheckups()" 
+                    class="w-full mt-6 bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 rounded-xl shadow-md transition-all transform active:scale-95">
+                검진 대상 확인하기
+            </button>
+        </section>
+
+        <!-- Result Section -->
+        <section id="resultArea" class="hidden">
+            <div class="flex items-center justify-between mb-4 px-2">
+                <h3 class="text-xl font-bold text-gray-800">조회 결과</h3>
+                <span id="userStatusTag" class="text-sm font-bold px-3 py-1 bg-orange-100 text-orange-700 rounded-full"></span>
+            </div>
+            
+            <div id="checkupList" class="space-y-4">
+                <!-- 결과 카드가 여기에 삽입됩니다 -->
+            </div>
+
+            <div id="noEligibility" class="hidden p-10 text-center bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200">
+                <p class="text-gray-500">올해(2026년)는 검진 대상이 아니거나,<br>해당 연령대에 포함되지 않습니다.</p>
+            </div>
+        </section>
+
+        <!-- Info Section (Always visible) -->
+        <section class="mt-12">
+            <h3 class="text-lg font-bold text-gray-700 mb-4 px-2">2026년 전체 검진 안내</h3>
+            <div class="grid gap-3 opacity-60">
+                <div class="bg-white p-4 rounded-2xl flex items-center gap-3 border border-gray-100">
+                    <div class="w-2 h-2 rounded-full bg-blue-500"></div>
+                    <span class="text-sm font-medium">위암: 40세 이상 짝수년생</span>
+                </div>
+                <div class="bg-white p-4 rounded-2xl flex items-center gap-3 border border-gray-100">
+                    <div class="w-2 h-2 rounded-full bg-green-500"></div>
+                    <span class="text-sm font-medium">대장암: 50세 이상 전체</span>
+                </div>
+                <div class="bg-white p-4 rounded-2xl flex items-center gap-3 border border-gray-100">
+                    <div class="w-2 h-2 rounded-full bg-pink-500"></div>
+                    <span class="text-sm font-medium">여성암: 자궁(20세+), 유방(40세+) 짝수년생</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="py-10 text-center text-gray-400 text-xs">
+        <p>© 2026 병오년 국가건강검진 안내 서비스</p>
+    </footer>
+
+    <script>
+        let selectedGender = '';
+
+        function setGender(gender) {
+            selectedGender = gender;
+            const btnMale = document.getElementById('btnMale');
+            const btnFemale = document.getElementById('btnFemale');
+            
+            if (gender === 'male') {
+                btnMale.classList.replace('border-gray-200', 'border-orange-500');
+                btnMale.classList.add('bg-orange-50', 'text-orange-600');
+                btnFemale.classList.remove('bg-orange-50', 'text-orange-600', 'border-orange-500');
+                btnFemale.classList.add('border-gray-200');
+            } else {
+                btnFemale.classList.replace('border-gray-200', 'border-orange-500');
+                btnFemale.classList.add('bg-orange-50', 'text-orange-600');
+                btnMale.classList.remove('bg-orange-50', 'text-orange-600', 'border-orange-500');
+                btnMale.classList.add('border-gray-200');
+            }
+        }
+
+        function calculateCheckups() {
+            const birthYearInput = document.getElementById('birthYear').value;
+            if (!birthYearInput || birthYearInput.length !== 4) {
+                alert('올바른 출생년도 4자리를 입력해주세요.');
+                return;
+            }
+            if (!selectedGender) {
+                alert('성별을 선택해주세요.');
+                return;
+            }
+
+            const birthYear = parseInt(birthYearInput);
+            const currentYear = 2026;
+            const age = currentYear - birthYear;
+            const isEvenYearBirth = birthYear % 2 === 0;
+            
+            const resultArea = document.getElementById('resultArea');
+            const checkupList = document.getElementById('checkupList');
+            const noEligibility = document.getElementById('noEligibility');
+            const userStatusTag = document.getElementById('userStatusTag');
+            
+            resultArea.classList.remove('hidden');
+            checkupList.innerHTML = '';
+            noEligibility.classList.add('hidden');
+            
+            userStatusTag.innerText = `${age}세 / ${isEvenYearBirth ? '짝수년생' : '홀수년생'}`;
+
+            const checkups = [];
+
+            // 1. 위암 (40세 이상 짝수)
+            if (age >= 40 && isEvenYearBirth) {
+                checkups.push({ title: '위암 검진', desc: '위내시경 검사', color: 'blue' });
+            }
+
+            // 2. 대장암 (50세 이상 전체)
+            if (age >= 50) {
+                checkups.push({ title: '대장암 검진', desc: '분변잠혈검사 (이상 소견 시 대장내시경)', color: 'green' });
+            }
+
+            // 3. 자궁경부암 (20세 이상 짝수, 여성)
+            if (age >= 20 && isEvenYearBirth && selectedGender === 'female') {
+                checkups.push({ title: '자궁경부암 검진', desc: '자궁경부세포검사', color: 'orange' });
+            }
+
+            // 4. 유방암 (40세 이상 짝수, 여성)
+            if (age >= 40 && isEvenYearBirth && selectedGender === 'female') {
+                checkups.push({ title: '유방암 검진', desc: '유방촬영 검사', color: 'pink' });
+            }
+
+            // 5. 간암 (40세 이상 고위험군 상시 안내)
+            if (age >= 40) {
+                checkups.push({ title: '간암 검진 (고위험군)', desc: '간초음파 + 혈액검사 (대상자 확인 필요)', color: 'gray' });
+            }
+
+            // 6. 골다공증 (54, 60, 66세 여성)
+            if (selectedGender === 'female' && [54, 60, 66].includes(age)) {
+                checkups.push({ title: '골다공증 검사', desc: '골밀도 측정 검사', color: 'indigo' });
+            }
+
+            // 7. 폐기능 (56, 66세)
+            if ([56, 66].includes(age)) {
+                checkups.push({ title: '폐기능 검사', desc: '폐활량 및 호흡기 검사', color: 'teal' });
+            }
+
+            if (checkups.length === 0) {
+                noEligibility.classList.remove('hidden');
+            } else {
+                checkups.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = `result-card bg-white p-5 rounded-2xl shadow-sm border-l-8 flex items-center justify-between border-${item.color}-500`;
+                    card.innerHTML = `
+                        <div>
+                            <h4 class="font-bold text-${item.color}-600">${item.title}</h4>
+                            <p class="text-sm text-gray-600 mt-1">${item.desc}</p>
+                        </div>
+                        <div class="bg-${item.color}-50 p-2 rounded-full">
+                            <svg class="w-5 h-5 text-${item.color}-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                        </div>
+                    `;
+                    checkupList.appendChild(card);
+                });
+                
+                // Tailwind dynamic color workaround (ensure colors are loaded)
+                // In a real app, these colors would be pre-defined classes
+            }
+
+            // 스크롤 이동
+            resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    </script>
+    
+    <!-- Tailwind dynamic class holder to ensure colors compile -->
+    <div class="hidden border-blue-500 border-green-500 border-orange-500 border-pink-500 border-gray-500 border-indigo-500 border-teal-500 text-blue-600 text-green-600 text-orange-600 text-pink-600 text-gray-600 text-indigo-600 text-teal-600 bg-blue-50 bg-green-50 bg-orange-50 bg-pink-50 bg-gray-50 bg-indigo-50 bg-teal-50"></div>
+
+</body>
+</html>
